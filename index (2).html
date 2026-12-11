@@ -235,7 +235,7 @@ function ets(age,cc,eurVal){
 }
 function calc(){
   var drive=$('drive').value,price=val('price'),age=+$('age').value;
-  var isElectric=drive==='electric'||drive==='hybrid_series';
+  var isElectric=drive==='electric';
   var cc=isElectric?0:($('cc').value==='other'?val('ccx'):+$('cc').value);
   var hp=val('hp'),eur=val('eur'),atb=val('atb')/100,cbj=val('cbj')/100;
   $('ccw').hidden=isElectric;
@@ -250,7 +250,8 @@ function calc(){
   var customsKnown=drive==='ice';
   var etsRub=customsKnown?ets(age,cc,customsVal/eur)*eur:null;
   var utilLimit=(drive==='electric'||drive==='hybrid_series')?80:160;
-  var utilKnown=hp<=utilLimit;
+  /* Для обычных и параллельных гибридов льготный коэффициент также ограничен объёмом ДВС до 3000 см³. Для параллельного гибрида указывается суммарная мощность силовой установки. */
+  var utilKnown=hp<=utilLimit&&(isElectric||cc<=3000);
   var utilRub=utilKnown?(age===0?3400:5200):null;
   var rows=[['Автомобиль в Японии',carRub],['Расходы по Японии',japanRub]];
   if(customsKnown)rows.push(['Таможенная пошлина по единой ставке (оценка)',etsRub]);
@@ -269,7 +270,7 @@ function calc(){
     h+='<div class="warn">Для гибридов и электромобилей таможенные платежи зависят от точной классификации ТН ВЭД и характеристик силовой установки. Мы не подставляем тариф бензинового автомобиля — запросите индивидуальный расчёт.</div>';
   }
   if(!utilKnown){
-    h+='<div class="warn">Мощность превышает порог льготного утильсбора для выбранного типа силовой установки. Применяется другой коэффициент; точная сумма здесь пока не рассчитана.</div>';
+    h+='<div class="warn">Мощность или объём ДВС превышает условия льготного утильсбора для выбранного типа силовой установки. Применяется другой коэффициент; точная сумма здесь пока не рассчитана.</div>';
   }
   h+='<div class="tot"><b>'+(complete?'Ориентировочная сумма':'Промежуточный итог без платежей, требующих проверки')+'</b><strong>'+money(knownTotal)+'</strong></div>';
   var typeName={ice:'бензин/дизель',hybrid_parallel:'параллельный гибрид',hybrid_series:'последовательный гибрид',electric:'электромобиль'}[drive];
